@@ -1,5 +1,6 @@
 package com.example.examplemod;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -8,6 +9,10 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster; // On étend Monster pour qu'il soit hostile
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import com.example.examplemod.util.MistralHelper;
 
 public class Zejli extends Monster {
 
@@ -40,5 +45,21 @@ public class Zejli extends Monster {
                 .add(Attributes.MAX_HEALTH, 20.0D) // 10 coeurs
                 .add(Attributes.MOVEMENT_SPEED, 0.15D) // Vitesse standard
                 .add(Attributes.ATTACK_DAMAGE, 5.0D); // 2.5 coeurs de dégâts
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        // On vérifie que c'est bien la main principale et qu'on est côté Serveur (pour éviter de lancer la requête 2 fois)
+        if (hand == InteractionHand.MAIN_HAND && !this.level().isClientSide) {
+
+            // Message d'attente
+            player.sendSystemMessage(Component.literal("§7Le Zejli vous écoute..."));
+
+            // On appelle Mistral
+            MistralHelper.askMistral(player, "raconte une blague");
+
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
     }
 }
